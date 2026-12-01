@@ -1,0 +1,16 @@
+<?php require __DIR__ . '/../layouts/header.php'; ?>
+<section class="page-heading"><div><p class="eyebrow">OPERACIÓN PRINCIPAL</p><h1>Registrar nueva venta</h1><p>Selecciona el producto y confirma la cantidad; MySQL validará y actualizará el stock.</p></div></section>
+<?php if (!empty($flash)): ?><div class="alert alert-<?= e($flash['type']) ?>" role="alert"><?= e($flash['message']) ?></div><?php endif; ?>
+<?php if (!$products): ?><section class="card empty-state">No hay productos activos para vender. <a href="<?= e(url('inventory')) ?>">Revisa inventario.</a></section><?php else: ?>
+<form method="post" action="<?= e(url('sales/store')) ?>" class="sale-layout"><section class="card sale-form"><p class="eyebrow">01 · DATOS DE LA VENTA</p><h2>Selecciona el producto</h2><input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>"><label>Producto<select name="product_id" id="product-choice" required><?php foreach ($products as $product): ?><option value="<?= (int)$product['id'] ?>" data-stock="<?= (int)$product['stock'] ?>" data-price="<?= e($product['price']) ?>" <?= (int)$product['stock']<1?'disabled':'' ?>><?= e($product['code'].' — '.$product['name'].' ('.$product['stock'].' disponibles)') ?></option><?php endforeach; ?></select></label><div class="form-row"><label>Cantidad<input name="quantity" id="sale-quantity" type="number" min="1" max="1000000" value="1" required></label><label>Precio unitario<div class="readonly-field" id="unit-price">—</div></label></div><p class="stock-hint" id="stock-hint">Selecciona un producto.</p><div class="form-actions"><a class="btn btn-quiet" href="<?= e(url('dashboard')) ?>">Cancelar</a><button class="btn btn-primary">Confirmar venta →</button></div></section>
+<aside class="card sale-summary"><p class="eyebrow">RESUMEN</p><h2 id="product-name">Venta de demostración</h2><div class="summary-row"><span>Cantidad</span><strong id="summary-quantity">1</strong></div><div class="summary-row"><span>Precio unitario</span><strong id="summary-price">—</strong></div><div class="summary-total"><span>Total</span><strong id="summary-total">—</strong></div><p class="muted">La venta se registra y el stock se descuenta en una sola transacción.</p></aside></form>
+<script>
+(() => {
+ const product = document.getElementById('product-choice'); const quantity = document.getElementById('sale-quantity');
+ const money = value => 'S/ ' + Number(value).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const update = () => { const option=product.options[product.selectedIndex]; if(!option)return; const price=Number(option.dataset.price||0), stock=Number(option.dataset.stock||0), qty=Math.max(1,Number(quantity.value||1)); quantity.max=String(Math.max(1,stock)); document.getElementById('product-name').textContent=option.text.split(' (')[0]; document.getElementById('summary-quantity').textContent=String(qty); document.getElementById('unit-price').textContent=money(price); document.getElementById('summary-price').textContent=money(price); document.getElementById('summary-total').textContent=money(price*qty); document.getElementById('stock-hint').textContent=stock+' unidades disponibles'; };
+ product.addEventListener('change',update); quantity.addEventListener('input',update); update();
+})();
+</script>
+<?php endif; ?>
+<?php require __DIR__ . '/../layouts/footer.php'; ?>

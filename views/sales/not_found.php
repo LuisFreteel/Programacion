@@ -1,0 +1,1 @@
+<?php require __DIR__ . '/../layouts/header.php'; ?><section class="card empty-state"><h1>Venta no encontrada</h1><p>La operación solicitada no existe o ya no está disponible.</p><a class="btn btn-primary" href="<?= e(url('sales/history')) ?>">Volver al historial</a></section><?php require __DIR__ . '/../layouts/footer.php'; ?>
